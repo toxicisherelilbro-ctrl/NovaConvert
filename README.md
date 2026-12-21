@@ -2,6 +2,12 @@
 
 Offline Android file converter. No account, no ads, no trackers, no cloud — files never leave your phone.
 
+## Screenshots
+
+| Home | OCR | Arabic RTL |
+|---|---|---|
+| ![NovaConvert home](3-home.png) | ![NovaConvert OCR](1-ocr.png) | ![NovaConvert Arabic](2-arabic-rtl.png) |
+
 ## Download
 Get `NovaConvert.apk` from the [latest release](https://github.com/toxicisherelilbro-ctrl/NovaConvert/releases/latest). Android 10+.
 
