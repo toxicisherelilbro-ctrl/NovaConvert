@@ -1,0 +1,59 @@
+name: Place assets
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  place:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fit icon full-bleed and place separate screenshots
+        run: |
+          pip install -q pillow numpy
+          python3 - <<'PY'
+          from PIL import Image
+          import numpy as np
+          from collections import deque
+          im = Image.open('10594_10_vyef.png').convert('RGB')
+          a = np.array(im).astype(int)
+          lum = a.mean(axis=2)
+          ys, xs = np.where(lum < 90)
+          x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+          bg = a[y0 + 4, (x0 + x1) // 2].copy()
+          print('icon', im.size, 'bbox', x0, x1, y0, y1, 'bg', bg)
+          h, w = lum.shape
+          light = lum > 120
+          seen = np.zeros((h, w), bool)
+          dq = deque()
+          for x in range(w):
+              for y in (0, h - 1):
+                  if light[y, x] and not seen[y, x]:
+                      seen[y, x] = True; dq.append((y, x))
+          for y in range(h):
+              for x in (0, w - 1):
+                  if light[y, x] and not seen[y, x]:
+                      seen[y, x] = True; dq.append((y, x))
+          while dq:
+              y, x = dq.popleft()
+              a[y, x] = bg
+              for dy, dx in ((1,0),(-1,0),(0,1),(0,-1)):
+                  ny, nx = y + dy, x + dx
+                  if 0 <= ny < h and 0 <= nx < w and light[ny, nx] and not seen[ny, nx]:
+                      seen[ny, nx] = True; dq.append((ny, nx))
+          icon = Image.fromarray(a.astype('uint8')).crop((x0, y0, x1 + 1, y1 + 1))
+          icon = icon.resize((544, 544), Image.LANCZOS).crop((16, 16, 528, 528))
+          icon.save('icon.png', optimize=True)
+          print('corners', icon.getpixel((0,0)), icon.getpixel((511,0)), icon.getpixel((0,511)), icon.getpixel((511,511)))
+          PY
+          cp 10589_8_xi6l.png screenshot-home.png
+          cp 10589_8_xi6l.png 1-ocr.png
+          cp 10593_5_surq.png screenshot-tools.png
+          cp 10593_5_surq.png 2-arabic-rtl.png
+          cp 10591_7_1ews.png screenshot-settings.png
+          cp 10591_7_1ews.png 3-home.png
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add icon.png 1-ocr.png 2-arabic-rtl.png 3-home.png screenshot-home.png screenshot-tools.png screenshot-settings.png
+          git rm -q 10589_8_xi6l.png 10591_7_1ews.png 10593_5_surq.png 10594_10_vyef.png .github/workflows/place-assets.yml
+          git commit -m 'Black Liquid Glass screenshots (separate) and full-bleed OneUI icon'
+          git push
