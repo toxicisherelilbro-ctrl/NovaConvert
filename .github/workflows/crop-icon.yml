@@ -1,0 +1,19 @@
+name: Crop icon
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  crop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crop icon corners full-bleed
+        run: |
+          pip install -q pillow
+          python3 -c "from PIL import Image; im=Image.open('icon.png').convert('RGB'); im.crop((26,26,486,486)).resize((512,512),Image.LANCZOS).save('icon.png',optimize=True); print('done')"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add icon.png
+          git rm -q .github/workflows/crop-icon.yml
+          git commit -m 'Crop icon full-bleed for OneUI squircle'
+          git push
